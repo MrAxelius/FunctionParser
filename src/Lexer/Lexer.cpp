@@ -127,9 +127,14 @@ namespace Lexer
 
         size_t i = 0;
         std::vector<Token> tokens;
+        const uint16_t tokenLimit = 65535;
+        uint16_t tokenNumber = 0;
         tokens.reserve(expresionInput.size() / 3);
         while (i < expresionInput.size())
         {
+            if(tokenNumber >= tokenLimit){
+                throw ErrorLexico("Limit of tokens reached (65535)", i);
+            }
             char c = expresionInput[i];
             if (std::isspace(static_cast<unsigned char>(c)))
             {
@@ -139,19 +144,23 @@ namespace Lexer
             if (std::isdigit(static_cast<unsigned char>(c)))
             {
                 tokens.push_back(tokenNumero(expresionInput, i));
+                ++tokenNumber;
             }
             else if (std::isalpha(static_cast<unsigned char>(c)))
             {
                 tokens.push_back(tokenIdentificador(expresionInput, i));
+                ++tokenNumber;
             }
             else if (c == '+' || c == '-' || c == '*' || c == '/')
             {
                 tokens.push_back(tokenSimbolo(c, i));
+                ++tokenNumber;
                 ++i;
             }
             else if (c == '(' || c == ')' || c == ',')
             {
                 tokens.push_back(tokenCaracterEspecial(c, i));
+                ++tokenNumber;
                 ++i;
             }
             else

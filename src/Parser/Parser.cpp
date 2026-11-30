@@ -158,6 +158,7 @@ namespace Parser
         std::stack<Token> pilaOperadores;
         std::stack<std::unique_ptr<Nodo>> pilaOperandos;
         std::stack<int> pilaComas;
+        std::stack<bool> pilaEsFuncion;
 
         Estado estadoEsperado = Estado::ESPERA_OPERANDO;
         Categoria categoria;
@@ -173,16 +174,17 @@ namespace Parser
 
             if (elemento.tipo == TokenType::ABRE_PARENTESIS)
             {
+                bool esLlamada = !pilaOperadores.empty() && esFuncion(pilaOperadores.top());
+                pilaEsFuncion.push(esLlamada);
+                if (esLlamada)
+                    pilaComas.push(1);
+                pilaOperadores.push(elemento);
+
                 if (++depth > depthLimit)
                 {
                     throw ErrorLexico("Nested operation limit reached, capped at 512", elemento.posicion);
                 }
                 estadoEsperado = Estado::ESPERA_OPERANDO;
-                if (!pilaOperadores.empty() && esFuncion(pilaOperadores.top()))
-                {
-                    pilaComas.push(1);
-                }
-                pilaOperadores.push(elemento);
             }
             else if (elemento.tipo == TokenType::CIERRA_PARENTESIS)
             {
@@ -196,20 +198,26 @@ namespace Parser
                     throw ErrorParentesis("Open parenthesis has nowhere to close", elemento.posicion);
                 pilaOperadores.pop();
                 --depth;
-                if (!pilaOperadores.empty() && esFuncion(pilaOperadores.top()))
+                bool eraLlamada = pilaEsFuncion.top();
+                pilaEsFuncion.pop();
+
+                if (eraLlamada)
                 {
-                    estadoEsperado = Estado::ESPERA_OPERADOR;
-                    if (pilaComas.empty())
+                    if (!pilaOperadores.empty() && esFuncion(pilaOperadores.top()))
                     {
-                        throw ErrorParentesis("Too few arguments to call the function", pilaOperadores.top().posicion);
+                        estadoEsperado = Estado::ESPERA_OPERADOR;
+                        if (pilaComas.empty())
+                        {
+                            throw ErrorParentesis("Too few arguments to call the function", pilaOperadores.top().posicion);
+                        }
+                        auto contador = pilaComas.top();
+                        pilaComas.pop();
+                        if (!pilaOperadores.empty() && contador != aridad(pilaOperadores.top()))
+                        {
+                            throw ErrorDeFormato("The function does not have the expected parameters", pilaOperadores.top().posicion);
+                        }
+                        desapilarOperador(pilaOperadores, pilaOperandos, contador);
                     }
-                    auto contador = pilaComas.top();
-                    pilaComas.pop();
-                    if (!pilaOperadores.empty() && contador != aridad(pilaOperadores.top()))
-                    {
-                        throw ErrorDeFormato("The function does not have the expected parameters", pilaOperadores.top().posicion);
-                    }
-                    desapilarOperador(pilaOperadores, pilaOperandos, contador);
                 }
             }
             else if (elemento.tipo >= TokenType::POW && elemento.tipo <= TokenType::LOG)
@@ -224,6 +232,9 @@ namespace Parser
                 {
                     throw ErrorParentesis("There is a misplaced comma", elemento.posicion);
                 }
+                if (pilaEsFuncion.empty() || !pilaEsFuncion.top())
+                    throw ErrorDeFormato("Unexpected comma outside a function call", elemento.posicion);
+
                 while (!pilaOperadores.empty() && pilaOperadores.top().tipo != TokenType::ABRE_PARENTESIS)
                 {
                     desapilarOperador(pilaOperadores, pilaOperandos, aridad(pilaOperadores.top()));

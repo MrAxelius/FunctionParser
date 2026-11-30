@@ -26,3 +26,18 @@ TEST_CASE("String vacio")
 {
     REQUIRE_THROWS(Lexer::Tokenizar(""));
 }
+static std::string make_sum(std::size_t n_tokens) {
+    std::string s;
+    s.reserve(n_tokens * 4);
+    for (std::size_t i = 0; i < n_tokens; ++i) {
+        if (i > 0) s += ' ';
+        s += (i % 2 == 0) ? '1' : '+';
+    }
+    return s;
+}
+
+TEST_CASE("Limite de elementos")
+{
+    CHECK_NOTHROW(Lexer::Tokenizar(make_sum(65535)));
+    CHECK_THROWS(Lexer::Tokenizar(make_sum(65537)));
+}

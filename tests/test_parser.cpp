@@ -104,3 +104,8 @@ TEST_CASE("Consecucion de operandos")
     auto token = Lexer::Tokenizar("2 3");
     REQUIRE_THROWS(Parser::ShuntingYard(token));
 }
+TEST_CASE("Aridad y parentesis")
+{
+       auto token = Lexer::Tokenizar("pow((2 ,3))");
+    REQUIRE_THROWS(Parser::ShuntingYard(token)); 
+}
