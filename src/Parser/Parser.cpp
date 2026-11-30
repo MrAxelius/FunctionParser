@@ -154,12 +154,14 @@ namespace Parser
 {
     std::unique_ptr<Nodo> ShuntingYard(const std::vector<Token> &tokens)
     {
+        constexpr uint32_t depthLimit = 512;
         std::stack<Token> pilaOperadores;
         std::stack<std::unique_ptr<Nodo>> pilaOperandos;
         std::stack<int> pilaComas;
 
         Estado estadoEsperado = Estado::ESPERA_OPERANDO;
         Categoria categoria;
+        uint32_t depth = 0;
 
         for (const auto &elemento : tokens)
         {
@@ -171,6 +173,10 @@ namespace Parser
 
             if (elemento.tipo == TokenType::ABRE_PARENTESIS)
             {
+                if (++depth > depthLimit)
+                {
+                    throw ErrorLexico("Nested operation limit reached, capped at 512", elemento.posicion);
+                }
                 estadoEsperado = Estado::ESPERA_OPERANDO;
                 if (!pilaOperadores.empty() && esFuncion(pilaOperadores.top()))
                 {
@@ -189,7 +195,7 @@ namespace Parser
                 if (pilaOperadores.empty())
                     throw ErrorParentesis("Open parenthesis has nowhere to close", elemento.posicion);
                 pilaOperadores.pop();
-
+                --depth;
                 if (!pilaOperadores.empty() && esFuncion(pilaOperadores.top()))
                 {
                     estadoEsperado = Estado::ESPERA_OPERADOR;
