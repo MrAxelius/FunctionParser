@@ -9,6 +9,7 @@
 #include <vector>
 #include <unordered_map>
 #include <string_view>
+#include <cstdint>
 #include <numbers>
 
 namespace
@@ -127,12 +128,12 @@ namespace Lexer
 
         size_t i = 0;
         std::vector<Token> tokens;
-        const uint16_t tokenLimit = 65535;
-        uint16_t tokenNumber = 0;
+        const std::uint16_t tokenLimit = 65535;
+        std::uint16_t tokenNumber = 0;
         tokens.reserve(expresionInput.size() / 3);
         while (i < expresionInput.size())
         {
-            if(tokenNumber >= tokenLimit){
+            if(tokenNumber == tokenLimit){
                 throw ErrorLexico("Limit of tokens reached (65535)", i);
             }
             char c = expresionInput[i];
