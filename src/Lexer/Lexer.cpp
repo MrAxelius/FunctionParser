@@ -128,13 +128,15 @@ namespace Lexer
 
         size_t i = 0;
         std::vector<Token> tokens;
-        const std::uint16_t tokenLimit = 65535;
+        // Set to 9000 because of the 1MB limit on a stack for windows and Mac machines
+        // Could be higher, but would only work for linux, as it has 8mb of stack
+        const std::uint16_t tokenLimit = 9000;
         std::uint16_t tokenNumber = 0;
         tokens.reserve(expresionInput.size() / 3);
         while (i < expresionInput.size())
         {
             if(tokenNumber == tokenLimit){
-                throw ErrorLexico("Limit of tokens reached (65535)", i);
+                throw ErrorLexico("Limit of tokens reached (9000)", i);
             }
             char c = expresionInput[i];
             if (std::isspace(static_cast<unsigned char>(c)))
