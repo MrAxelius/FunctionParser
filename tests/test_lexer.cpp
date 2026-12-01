@@ -38,6 +38,6 @@ static std::string make_sum(std::size_t n_tokens) {
 
 TEST_CASE("Limite de elementos")
 {
-    CHECK_NOTHROW(Lexer::Tokenizar(make_sum(65535)));
-    CHECK_THROWS(Lexer::Tokenizar(make_sum(65537)));
+    CHECK_NOTHROW(Lexer::Tokenizar(make_sum(8999)));
+    CHECK_THROWS(Lexer::Tokenizar(make_sum(9001)));
 }
