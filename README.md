@@ -238,9 +238,6 @@ cmake --build build --config Release
 
 ## Known limitations
 
-- `pow((1,2))` parses and returns 1 instead of reporting a syntax error.
-- Evaluation is recursive, so deeply nested expressions can overflow the stack
-  (around 7000 terms on Windows).
 - Odd roots of negative numbers are rejected: `nrt(-8, 3)` returns no value even
   though it is defined over the reals. A deliberate simplification, not a
   mathematical claim.
