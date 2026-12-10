@@ -7,9 +7,14 @@
 #include <stack>
 
 #include "Token.h"
-#include "Nodo.h"
+#include "Opcode.h"
 
 namespace Parser
 {
-    std::unique_ptr<Nodo> ShuntingYard(const std::vector<Token> &tokens);
+    struct Program
+    {
+        std::vector<OPcode> program;
+        int programDepth;
+    };
+    Program ShuntingYard(const std::vector<Token> &tokens);
 };

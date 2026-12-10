@@ -1,39 +1,66 @@
 #include "Parser.h"
 #include "Token.h"
-#include "Nodo.h"
+#include "Opcode.h"
 #include "Excepciones.h"
 
 #include <string>
 #include <vector>
 #include <memory>
-#include <variant>
 #include <stack>
-#include <optional>
 #include <algorithm>
+#include <cstdint>
 
 namespace
 {
-    void desapilarOperador(std::stack<Token> &pilaOperadores,
-                           std::stack<std::unique_ptr<Nodo>> &pilaOperandos,
-                           int numeroHijos)
+    struct Output
     {
-        std::vector<std::unique_ptr<Nodo>> hijos;
-        size_t numero = static_cast<size_t>(numeroHijos);
-        hijos.reserve(numero);
-        auto sacado = pilaOperadores.top();
-        pilaOperadores.pop();
-        for (size_t i = 0; i < numero; ++i)
+        std::vector<OPcode> opcodes;
+        int depth = 0;
+        int maxDepth = 0;
+    };
+    OPcode createOPcode(const Token &token)
+    {
+        switch (token.tipo)
         {
-            if (pilaOperandos.empty())
-            {
-                throw ErrorLexico("Incorrect formatting on the expression", sacado.posicion);
-            }
-            hijos.push_back(std::move(pilaOperandos.top()));
-            pilaOperandos.pop();
+        case TokenType::NUMERO:
+            return {token.tipo, 0, token.getValorNumerico()};
+        case TokenType::VARIABLE:
+            return {token.tipo, 0};
+        case TokenType::SIN:
+        case TokenType::COS:
+        case TokenType::TAN:
+        case TokenType::NEGACION:
+            return {token.tipo, 1};
+        case TokenType::ADD:
+        case TokenType::SUB:
+        case TokenType::MULT:
+        case TokenType::DIVIDE:
+        case TokenType::POW:
+        case TokenType::NRT:
+        case TokenType::LOG:
+            return {token.tipo, 2};
+        default:
+            throw ErrorDeFormato("This token type is incorrect", token.posicion);
         }
-        std::ranges::reverse(hijos);
-        auto nodo = std::make_unique<Nodo>(sacado, std::move(hijos));
-        pilaOperandos.push(std::move(nodo));
+    }
+    void emitOperator(std::stack<Token> &pilaOperadores,
+                      Output &output)
+    {
+        auto popped = pilaOperadores.top();
+        pilaOperadores.pop();
+        OPcode opcode = createOPcode(popped);
+        if (output.depth < opcode.arity)
+        {
+            throw ErrorLexico("Incorrect formatting on the expression", popped.posicion);
+        }
+        output.depth = output.depth - opcode.arity + 1;
+        output.opcodes.push_back(opcode);
+    }
+    void emitOperand(const Token &token, Output &output)
+    {
+        output.opcodes.push_back(createOPcode(token));
+        ++output.depth;
+        output.maxDepth = std::max(output.maxDepth, output.depth);
     }
 
     int prioridad(const Token &token)
@@ -55,30 +82,6 @@ namespace
         }
     }
 
-    int aridad(const Token &token)
-    {
-        switch (token.tipo)
-        {
-        case TokenType::POW:
-        case TokenType::NRT:
-        case TokenType::LOG:
-        case TokenType::ADD:
-        case TokenType::SUB:
-        case TokenType::MULT:
-        case TokenType::DIVIDE:
-            return 2;
-
-        case TokenType::SIN:
-        case TokenType::COS:
-        case TokenType::TAN:
-        case TokenType::NEGACION:
-            return 1;
-
-        default:
-            throw ErrorDeFormato("The token is not a function", token.posicion);
-        }
-    }
-
     bool esFuncion(const Token &token)
     {
         if (token.tipo >= TokenType::POW && token.tipo <= TokenType::LOG)
@@ -90,6 +93,7 @@ namespace
             return false;
         }
     }
+
     enum class Estado
     {
         ESPERA_OPERANDO,
@@ -132,7 +136,7 @@ namespace
             // Change if NEGACION can be sent, rn is created later, so cannot exist here
             throw ErrorEnDesarrollo("This is not an expected Token");
         }
-        throw ErrorEnDesarrollo("TThis is not an expected Token");
+        throw ErrorEnDesarrollo("This is not an expected Token");
     }
     void comprobarCategoriaToken(Estado estadoEsperado, Categoria categoriaEntrada, size_t posicion)
     {
@@ -150,20 +154,26 @@ namespace
         }
     }
 }
+
 namespace Parser
 {
-    std::unique_ptr<Nodo> ShuntingYard(const std::vector<Token> &tokens)
+    Program ShuntingYard(const std::vector<Token> &tokens)
     {
         constexpr uint32_t depthLimit = 512;
+        Output output;
+        output.opcodes.reserve(tokens.size());
         std::stack<Token> pilaOperadores;
-        std::stack<std::unique_ptr<Nodo>> pilaOperandos;
         std::stack<int> pilaComas;
         std::stack<bool> pilaEsFuncion;
 
         Estado estadoEsperado = Estado::ESPERA_OPERANDO;
         Categoria categoria;
-        uint32_t depth = 0;
+        uint32_t nesting = 0;
 
+        if (tokens.empty())
+        {
+            throw ErrorDeFormato("The expression is empty", 0);
+        }
         for (const auto &elemento : tokens)
         {
             categoria = categoriaToken(elemento);
@@ -180,7 +190,7 @@ namespace Parser
                     pilaComas.push(1);
                 pilaOperadores.push(elemento);
 
-                if (++depth > depthLimit)
+                if (++nesting > depthLimit)
                 {
                     throw ErrorLexico("Nested operation limit reached, capped at 512", elemento.posicion);
                 }
@@ -188,16 +198,20 @@ namespace Parser
             }
             else if (elemento.tipo == TokenType::CIERRA_PARENTESIS)
             {
+                if (nesting == 0)
+                {
+                    throw ErrorParentesis("Parenthesis closed without opening", elemento.posicion);
+                }
+                --nesting;
                 while (!pilaOperadores.empty() && pilaOperadores.top().tipo != TokenType::ABRE_PARENTESIS)
                 {
-                    desapilarOperador(pilaOperadores, pilaOperandos, aridad(pilaOperadores.top()));
+                    emitOperator(pilaOperadores, output);
                 }
                 estadoEsperado = Estado::ESPERA_OPERADOR;
                 // Eliminar el paréntesis de apertura
                 if (pilaOperadores.empty())
                     throw ErrorParentesis("Open parenthesis has nowhere to close", elemento.posicion);
                 pilaOperadores.pop();
-                --depth;
                 bool eraLlamada = pilaEsFuncion.top();
                 pilaEsFuncion.pop();
 
@@ -212,11 +226,11 @@ namespace Parser
                         }
                         auto contador = pilaComas.top();
                         pilaComas.pop();
-                        if (!pilaOperadores.empty() && contador != aridad(pilaOperadores.top()))
+                        if (!pilaOperadores.empty() && contador != createOPcode(pilaOperadores.top()).arity)
                         {
                             throw ErrorDeFormato("The function does not have the expected parameters", pilaOperadores.top().posicion);
                         }
-                        desapilarOperador(pilaOperadores, pilaOperandos, contador);
+                        emitOperator(pilaOperadores, output);
                     }
                 }
             }
@@ -237,7 +251,7 @@ namespace Parser
 
                 while (!pilaOperadores.empty() && pilaOperadores.top().tipo != TokenType::ABRE_PARENTESIS)
                 {
-                    desapilarOperador(pilaOperadores, pilaOperandos, aridad(pilaOperadores.top()));
+                    emitOperator(pilaOperadores, output);
                 }
                 if (pilaComas.empty())
                 {
@@ -256,14 +270,13 @@ namespace Parser
                 estadoEsperado = Estado::ESPERA_OPERANDO;
                 while (!pilaOperadores.empty() && pilaOperadores.top().tipo != TokenType::ABRE_PARENTESIS && prioridad(pilaOperadores.top()) >= prioridad(elemento))
                 {
-                    desapilarOperador(pilaOperadores, pilaOperandos, aridad(pilaOperadores.top()));
+                    emitOperator(pilaOperadores, output);
                 }
                 pilaOperadores.push(elemento);
             }
             else
             {
-                auto nodo = std::make_unique<Nodo>(elemento, nullptr, nullptr);
-                pilaOperandos.push(std::move(nodo));
+                emitOperand(elemento, output);
                 estadoEsperado = Estado::ESPERA_OPERADOR;
             }
         }
@@ -276,18 +289,16 @@ namespace Parser
         {
             if (pilaOperadores.top().tipo == TokenType::ABRE_PARENTESIS)
                 throw ErrorParentesis("There is an open parenthesis", pilaOperadores.top().posicion);
-            desapilarOperador(pilaOperadores, pilaOperandos, aridad(pilaOperadores.top()));
+            emitOperator(pilaOperadores, output);
         }
-        if (pilaOperandos.empty())
+        if (output.depth == 0)
         {
             throw ErrorDeNodos("Missing operands", 0);
         }
-        auto ultimoElemento = std::move(pilaOperandos.top());
-        pilaOperandos.pop();
-        if (!pilaOperandos.empty())
+        if (output.depth > 1)
         {
             throw ErrorDeNodos("Too many operands", tokens.back().posicion);
         }
-        return ultimoElemento;
+        return Program{std::move(output.opcodes), output.maxDepth};
     }
 }
