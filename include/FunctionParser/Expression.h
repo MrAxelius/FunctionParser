@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 #include <optional>
+#include <cstddef>
 
 // Componentes públicos de la librería
 #include <FunctionParser/Point.h>
@@ -28,28 +29,49 @@ namespace FunctionParser
 
             // Validity
             // --------
-            // A freshly constructed Expression is always valid: the constructor either
+            // A newly constructed Expression is always valid: construction either
             // succeeds or throws. Moving from an Expression leaves the source invalid.
             //
-            // eval() and evaluateFunction() require a valid object. Calling either one
-            // on an invalid Expression is undefined behaviour.
+            // eval() and evaluateFunction() require a valid object. Calling either
+            // on an invalid Expression results in undefined behaviour.
             //
-            // The destructor, move assignment and operator bool are safe on any
-            // Expression, valid or not.
+            // The destructor, move assignment operator and operator bool() are safe
+            // to call on any Expression, regardless of its validity.
             [[nodiscard]] explicit operator bool() const noexcept;
-            [[nodiscard]] std::optional<double> eval(double x) const;
+
+            [[nodiscard]] std::optional<double> eval(double x) const; // Less efficient; not recommended for performance-critical code.
+
+            // Maximum evaluation stack depth required by this expression.
+            // This is the number of double-sized memory slots required by eval()
+            // when using the caller-provided workspace.
+            // See the examples for clarification.
+            [[nodiscard]] std::size_t programDepth() const noexcept;
+
+            // Recommended implementation for performance-critical code.
+            // Avoids internal memory allocations while remaining memory-safe.
+            //
+            // `stack` is a caller-provided workspace. Its initial contents are
+            // irrelevant. It must point to a buffer containing at least
+            // programDepth() double elements.
+            [[nodiscard]] std::optional<double> eval(double x, double *stack) const;
+
             [[nodiscard]] std::vector<Point> evaluateFunction(const Range &range) const;
+
             // Error reporting
             // ---------------
-            // eval() returns an empty optional when the result is not a finite number.
-            // That covers both domain errors (log of a negative number, even root of a
-            // negative radicand) and overflow. The engine computes with plain IEEE 754
-            // semantics and the check happens once, here, instead of at every node.
+            // eval() returns an empty optional if the result is not finite.
+            // This covers both domain errors (e.g. logarithm of a negative number
+            // or an even root of a negative radicand) and overflow.
             //
-            // evaluateFunction() does NOT do this. It returns the raw value for every
-            // sampled point, including NaN and +/-infinity, so a caller plotting the
-            // function can see where the curve breaks and which way an asymptote runs.
-            // Do not assume the two functions behave the same way.
+            // The engine uses standard IEEE 754 floating-point semantics.
+            // Finiteness is checked once, after evaluation, rather than at every node.
+            //
+            // evaluateFunction() does NOT perform this check. It returns the raw
+            // result for every sampled point, including NaN and +/-infinity.
+            // This allows callers plotting the function to observe discontinuities,
+            // undefined regions and asymptotic behaviour.
+            //
+            // Do not assume both functions have identical error-reporting semantics.
         private:
             struct Impl;
             std::unique_ptr<Impl> pImpl;

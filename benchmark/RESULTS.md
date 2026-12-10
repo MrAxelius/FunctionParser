@@ -26,3 +26,36 @@ cost, so the branch is probably not the whole story. And a paired design
 cancels drift over time but not fixed differences between two separately
 compiled binaries, so an incidental code-layout contribution cannot be ruled
 out from these numbers alone.
+
+## v1.1.2
+After migrating to the IR design and replacing the AST, 
+the same benchmark was executed again, 20 times in a row.
+
+phase | median | best | worst |
+parse | 1558.65|1485.9| 1892.5|
+eval  | 88.8   | 86.1 | 104.9 |
+sample| 45.95  | 44.8 | 54.6  |
+
+After analysing the results, we can see that, compared to the initial versions, eval is around 5 ns/op slower.
+This is not surprising, as building the IR introduces a measurable overhead, which was indeed expected.
+
+Sample, on the other hand, has been almost twice as fast. As profiling showed, 
+traversing the AST was considerably expensive, so switching to the IR turned out to be a significant improvement.
+
+After profiling more thoroughly, I realised that malloc and free operations were still a bottleneck during 
+
+The problem was that eval(double x) had to allocate a stack of doubles on every call. Across several million evaluations, these allocations quickly added up.
+
+To address this, I introduced a new overload:
+eval(double x, double* stack)
+
+This allows the caller to provide a preallocated buffer of the required size. The required buffer size is also exposed through the public programDepth() method.
+
+Finally, after implementing the new API, the v1.1.2 benchmark showed the following improvement in eval:
+
+phase | median | best | worst |
+eval  | 50.3   | 49.6 | 57.0  |
+
+that's roughly a 43.4% improvement, for each eval call
+
+So, eval has also seen a significant performance improvement. The overhead introduced by building the IR is still noticeable, but its impact is now much smaller than it initially appeared.
