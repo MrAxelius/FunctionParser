@@ -1,4 +1,4 @@
-#include "Parser.h"
+#include "ExpressionParser.h"
 #include "Token.h"
 #include "Opcode.h"
 #include "Excepciones.h"
@@ -14,11 +14,11 @@ namespace
 {
     struct Output
     {
-        std::vector<OPcode> opcodes;
+        std::vector<Opcode> opcodes;
         int depth = 0;
         int maxDepth = 0;
     };
-    OPcode createOPcode(const Token &token)
+    Opcode createOPcode(const Token &token)
     {
         switch (token.tipo)
         {
@@ -48,7 +48,7 @@ namespace
     {
         auto popped = pilaOperadores.top();
         pilaOperadores.pop();
-        OPcode opcode = createOPcode(popped);
+        Opcode opcode = createOPcode(popped);
         if (output.depth < opcode.arity)
         {
             throw ErrorLexico("Incorrect formatting on the expression", popped.posicion);
