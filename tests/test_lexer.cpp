@@ -2,7 +2,7 @@
 #include <numbers>
 
 #include "Lexer/Lexer.h"
-#include "Parser/Parser.h"
+#include "Parser/ExpressionParser.h"
 
 TEST_CASE("el lexer produce tres tokens para 2+3")
 {

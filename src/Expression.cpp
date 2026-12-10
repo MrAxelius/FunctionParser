@@ -35,13 +35,17 @@ namespace FunctionParser
 
         std::optional<double> Expression::eval(double x) const
         {
-            double *stack = 0;
-            auto resultado = Evaluador::evaluate(*pImpl->machine, x, stack);
-            // La propagación es interna, pero el resultado se filtra en la frontera
+            auto stack = std::make_unique<double[]>(
+                pImpl->machine->programDepth);
+
+            auto resultado = Evaluador::evaluate(
+                *pImpl->machine, x, stack.get());
+
             if (!std::isfinite(resultado))
             {
                 return std::nullopt;
             }
+
             return resultado;
         }
         std::vector<Point> Expression::evaluateFunction(const Range &rango) const
