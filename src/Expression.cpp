@@ -48,6 +48,23 @@ namespace FunctionParser
 
             return resultado;
         }
+        std::optional<double> Expression::eval(
+            double x,
+            double *stack) const
+        {
+            auto resultado = Evaluador::evaluate(
+                *pImpl->machine, x, stack);
+
+            if (!std::isfinite(resultado))
+                return std::nullopt;
+
+            return resultado;
+        }
+        std::size_t Expression::programDepth() const noexcept
+        {
+            return pImpl->machine->programDepth;
+        }
+
         std::vector<Point> Expression::evaluateFunction(const Range &rango) const
         {
             return Muestreo::muestrear(*pImpl->machine, rango);

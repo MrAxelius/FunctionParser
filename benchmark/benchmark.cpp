@@ -1,6 +1,7 @@
 #include <FunctionParser/FunctionParser.h>
 #include <chrono>
 #include <cstdio>
+#include <vector>
 #include <string_view>
 
 namespace fp = FunctionParser;
@@ -40,12 +41,14 @@ void eval(int n)
         for (auto c : casos)
         {
             fp::Expression e(c);
+
+            std::vector<double> stack(e.programDepth());
+
             for (int i = 0; i < n; ++i)
-                sink = e.eval(i * 1e-3).value_or(0.0);
+                sink = e.eval(i * 1e-3, stack.data()).value_or(0.0);
         }
     });
 }
-
 void sample(int n)
 {
     medir("sample", n * numCasos * 10001LL, [&] {

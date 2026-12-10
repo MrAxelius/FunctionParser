@@ -78,8 +78,33 @@ endif()
 # evaluador quedan fuera de la medicion sin depender de que nadie lo recuerde.
 # ---------------------------------------------------------------------------
 if(FUNCTIONPARSER_BUILD_BENCHMARKS)
-    add_executable(fp_benchmark benchmark/benchmark.cpp)
-    target_link_libraries(fp_benchmark PRIVATE FunctionParser::FunctionParser fp_avisos)
+    add_executable(fp_benchmark
+        benchmark/benchmark.cpp
+    )
+    target_link_libraries(fp_benchmark
+        PRIVATE FunctionParser::FunctionParser fp_avisos
+    )
+
+    add_executable(fp_profile_parse
+        benchmark/profile_parse.cpp
+    )
+    target_link_libraries(fp_profile_parse
+        PRIVATE FunctionParser::FunctionParser fp_avisos
+    )
+
+    add_executable(fp_profile_eval
+        benchmark/profile_eval.cpp
+    )
+    target_link_libraries(fp_profile_eval
+        PRIVATE FunctionParser::FunctionParser fp_avisos
+    )
+
+    add_executable(fp_profile_sample
+        benchmark/profile_sample.cpp
+    )
+    target_link_libraries(fp_profile_sample
+        PRIVATE FunctionParser::FunctionParser fp_avisos
+    )
 endif()
 
 # Para el catch2

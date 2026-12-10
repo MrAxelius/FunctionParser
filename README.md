@@ -17,6 +17,7 @@ viewer.
 - Public facade using pImpl, versioned through an `inline namespace`.
 - Public exception hierarchy: a single `catch` covers every input error, or you
   can catch the specific one and read its position.
+- Two evaluation APIs: a convenient self-managed version and a workspace-based version for allocation-free repeated evaluation.
 
 ### Not implemented
 
@@ -24,16 +25,29 @@ viewer.
 - Scientific notation (`1e3`).
 
 ## Usage
-
-```cpp
+```cpp 
 #include <FunctionParser/FunctionParser.h>
+#include <vector>
 
 FunctionParser::Expression expression("x*x");
 
-auto value = expression.eval(2.0);                           // optional<double> -> 4
-auto points = expression.evaluateFunction({0.0, 10.0, 5});   // 6 points
-```
+// Convenient API: manages its own memory.
+auto value = expression.eval(2.0);  // optional<double> -> 4
 
+// Performance API: reuses caller-provided memory.
+std::vector<double> stack(expression.programDepth());
+auto fastValue = expression.eval(2.0, stack.data());
+
+// Sampling over a range.
+auto points = expression.evaluateFunction({0.0, 10.0, 5});  // 6 points
+``` 
+The two eval overloads have the same result and error semantics:
+
+- eval(x) manages its own temporary memory.
+
+- eval(x, stack) uses a caller-provided workspace, avoiding dynamic memory allocation during evaluation.
+
+The workspace must contain at least programDepth() doubles. It must remain valid for the duration of the call and must not be shared by concurrent evaluations.
 ## Syntax
 
 ```
@@ -227,8 +241,12 @@ consumer testing `isfinite` sees no difference.
 Measured figures and, more importantly, the measurement method and its limits
 are in [benchmark/RESULTS.md](benchmark/RESULTS.md). The short version: removing
 the per-node `std::optional` in `v1.1.0` produced **no measurable change** in
-`eval` and a real 3.8% in sampling. The benchmark is a CMake target so the
+`eval` and a real 3.8% in sampling. The benchmark (and profiling files) are a CMake target so the
 numbers can be reproduced.
+
+After the `v1.1.2`, with the implemented IR, and eval overload, eval dropped by a 43%, sample by a 42%
+that being said, also, the design is different, first benchmark was paired, this has been made by
+the takeing the median of 20 benchmark executions.
 
 ```bash
 cmake -B build -DFUNCTIONPARSER_BUILD_BENCHMARKS=ON
@@ -247,12 +265,3 @@ cmake --build build --config Release
   for every `y`, including NaN. Both are required by IEEE 754, so an error value
   that reaches either one stops propagating and the result looks valid.
 - No `find_package` support, as noted under Building.
-
-## Planned
-
-An intermediate representation — a flat instruction array replacing the pointer
-based AST — is designed but not implemented. A sampling profile of `v1.0.1` put
-31.6% of the time in the tree walk and 17.4% in `RtlAllocateHeap` and
-`RtlFreeHeap`, which is the target: one allocation instead of one per node, and
-contiguous memory instead of a scattered tree. It is not currently the active
-line of work.
