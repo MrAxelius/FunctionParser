@@ -49,8 +49,7 @@ namespace Muestreo
         double paso = (rango.max - rango.min) / static_cast<double>(rango.steps);
         std::vector<fp::Point> resultado;
         resultado.reserve(rango.steps + 1);
-        double *stack = new double[static_cast<std::size_t>(program.programDepth)];
-        
+        double *stack = new double[program.programDepth];
         for (std::size_t i = 0; i <= rango.steps; ++i)
         {
             double x = rango.min + static_cast<double>(i) * paso;

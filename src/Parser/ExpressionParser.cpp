@@ -15,8 +15,8 @@ namespace
     struct Output
     {
         std::vector<Opcode> opcodes;
-        int depth = 0;
-        int maxDepth = 0;
+        std::size_t depth = 0;
+        std::size_t maxDepth = 0;
     };
     Opcode createOPcode(const Token &token)
     {
