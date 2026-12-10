@@ -53,6 +53,7 @@ namespace Evaluador
                 --sp;
                 stack[sp - 1] = std::pow(stack[sp - 1], stack[sp]);
                 break;
+            }
             case TokenType::NRT:
                 --sp;
                 stack[sp - 1] = (stack[sp - 1] < 0 || stack[sp] == 0)
@@ -95,8 +96,7 @@ namespace Evaluador
             case TokenType::COMA:
                 throw ErrorEnDesarrollo("This opcode cannot be a node");
             }
-            }
-            return stack[0];
         }
+        return stack[0];
     }
 }

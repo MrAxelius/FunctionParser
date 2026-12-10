@@ -12,7 +12,7 @@ namespace Parser
     struct Program
     {
         std::vector<Opcode> program;
-        int programDepth;
+        uint64_t programDepth;
     };
     Program ShuntingYard(const std::vector<Token> &tokens);
 };
