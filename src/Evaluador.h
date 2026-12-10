@@ -2,7 +2,7 @@
 
 #include "Token.h"
 #include "Excepciones.h"
-#include "Parser.h"
+#include "Parser/ExpressionParser.h"
 #include "Opcode.h"
 
 #include <cmath>
@@ -18,7 +18,7 @@ namespace Evaluador
     inline double evaluate(const Parser::Program &program, double x, double *stack)
     {
         std::size_t sp = 0;
-        for (const OPcode &op : program.program)
+        for (const Opcode &op : program.program)
         {
             switch (op.type)
             {

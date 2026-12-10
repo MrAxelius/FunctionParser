@@ -1,8 +1,9 @@
 #pragma once
 
 #include "Token.h"
+#include <cstdint>
 
-struct OPcode
+struct Opcode
 {
     TokenType type;
     uint8_t arity;

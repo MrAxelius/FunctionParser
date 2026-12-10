@@ -42,7 +42,7 @@ endif()
 # Biblioteca principal
 add_library(FunctionParser
     src/Lexer/Lexer.cpp
-    src/Parser/Parser.cpp
+    src/Parser/ExpressionParser.cpp
     src/Expression.cpp
 )
 configure_file(

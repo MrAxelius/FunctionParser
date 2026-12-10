@@ -2,8 +2,7 @@
 #include <memory>
 #include <cmath>
 
-#include "Nodo.h"
-#include "Parser/Parser.h"
+#include "Parser/ExpressionParser.h"
 #include "Lexer/Lexer.h"
 #include "Evaluador.h"
 #include "Muestreo.h"
@@ -14,23 +13,30 @@ namespace FunctionParser
     {
         struct Expression::Impl
         {
-            std::unique_ptr<Nodo> ast;
+            std::unique_ptr<Parser::Program> machine;
+
+            explicit Impl(Parser::Program program)
+                : machine(std::make_unique<Parser::Program>(
+                      std::move(program)))
+            {
+            }
         };
 
         Expression::Expression(const std::string &input)
         {
             auto tokens = Lexer::Tokenizar(input);
-            auto nodo = Parser::ShuntingYard(tokens);
-            this->pImpl = std::make_unique<Impl>(std::move(nodo));
+            auto machine = Parser::ShuntingYard(tokens);
+            this->pImpl = std::make_unique<Impl>(
+                std::move(machine));
         }
-
         Expression::~Expression() = default;
         Expression::Expression(Expression &&) noexcept = default;
         Expression &Expression::operator=(Expression &&) noexcept = default;
 
         std::optional<double> Expression::eval(double x) const
         {
-            auto resultado = Evaluador::evaluacionRecursiva(*pImpl->ast, x);
+            double *stack = 0;
+            auto resultado = Evaluador::evaluate(*pImpl->machine, x, stack);
             // La propagación es interna, pero el resultado se filtra en la frontera
             if (!std::isfinite(resultado))
             {
@@ -40,7 +46,7 @@ namespace FunctionParser
         }
         std::vector<Point> Expression::evaluateFunction(const Range &rango) const
         {
-            return Muestreo::muestrear(*pImpl->ast, rango);
+            return Muestreo::muestrear(*pImpl->machine, rango);
         }
         Expression::operator bool() const noexcept
         {

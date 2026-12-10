@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Nodo.h"
 #include "Evaluador.h"
+#include "Parser/ExpressionParser.h"
 
 #include <vector>
 #include <cmath>
@@ -43,17 +43,17 @@ namespace Muestreo
         }
     }
 
-    inline std::vector<fp::Point> muestrear(const Nodo &nodo, const fp::Range &rango)
+    inline std::vector<fp::Point> muestrear(const Parser::Program &program, const fp::Range &rango)
     {
         validar::validarRango(rango);
         double paso = (rango.max - rango.min) / static_cast<double>(rango.steps);
         std::vector<fp::Point> resultado;
         resultado.reserve(rango.steps + 1);
-
+        double *stack;
         for (std::size_t i = 0; i <= rango.steps; ++i)
         {
             double x = rango.min + static_cast<double>(i) * paso;
-            auto valor = Evaluador::evaluacionRecursiva(nodo, x);
+            auto valor = Evaluador::evaluate(program, x, stack);
             resultado.push_back(fp::Point{x, valor});
         }
         return resultado;
