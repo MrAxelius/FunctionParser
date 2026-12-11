@@ -11,7 +11,7 @@ reported. 8 pairs per phase.
 `eval`: no measurable change. Removing the per-node std::optional from the
 evaluator bought nothing. The branch was perfectly predicted and
 std::optional<double> is trivially copyable and returned in registers, so
-neither cost what the original estimate assumed. Three successive estimates
+neither cost what the original estimate assumed. Tshree successive estimates
 were 65%, then ~5%, then ~0%; each improvement in method shrank the effect,
 which is the signature of an effect that was never there.
 
@@ -27,7 +27,7 @@ cancels drift over time but not fixed differences between two separately
 compiled binaries, so an incidental code-layout contribution cannot be ruled
 out from these numbers alone.
 
-## v1.1.2
+## v1.2.0
 After migrating to the IR design and replacing the AST, 
 the same benchmark was executed again, 20 times in a row.
 
