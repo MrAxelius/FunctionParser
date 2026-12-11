@@ -56,6 +56,7 @@ namespace Muestreo
             auto valor = Evaluador::evaluate(program, x, stack);
             resultado.push_back(fp::Point{x, valor});
         }
+        delete[] stack;
         return resultado;
     }
 }
