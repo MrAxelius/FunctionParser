@@ -49,3 +49,42 @@ jobs:
 
       - name: Tests
         run: ctest --test-dir build --build-config Release --output-on-failure
+
+  # Debug con AddressSanitizer (incluye LeakSanitizer) y UBSan. Solo Linux:
+  # LeakSanitizer no existe en Windows y en macOS no esta soportado en todas
+  # las versiones. Sin benchmarks: con sanitizers los tiempos no significan nada.
+  sanitizers:
+    name: Linux ASan + UBSan
+    runs-on: ubuntu-latest
+
+    env:
+      SANITIZER_FLAGS: >-
+        -fsanitize=address,undefined
+        -fno-sanitize-recover=undefined
+        -fno-omit-frame-pointer
+        -g
+      ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1:abort_on_error=0
+      UBSAN_OPTIONS: print_stacktrace=1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Evita fallos aleatorios de ASan ("DEADLYSIGNAL") en runners con
+      # kernels nuevos y compiladores algo antiguos. Inofensivo si no hace falta.
+      - name: Ajustar ASLR para ASan
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: Configurar
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="${SANITIZER_FLAGS}"
+          -DFUNCTIONPARSER_WERROR=ON
+          -DBUILD_EXAMPLES=ON
+          -DFUNCTIONPARSER_BUILD_BENCHMARKS=OFF
+
+      - name: Compilar
+        run: cmake --build build --parallel
+
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure

@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(FunctionParser VERSION 1.2.0 LANGUAGES CXX)
 
+include(GNUInstallDirs)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -139,6 +141,22 @@ if(BUILD_TESTS)
     catch_discover_tests(parser_tests)
     catch_discover_tests(api_tests)
 endif()
+# Instalación de la biblioteca compilada
+install(
+    TARGETS FunctionParser
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
 
-install(DIRECTORY include/ DESTINATION include)
-install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generated/ DESTINATION include)
+# Instalación de los headers públicos
+install(
+    DIRECTORY include/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+# Instalación de los headers generados
+install(
+    DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generated/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
