@@ -1,6 +1,7 @@
 #include <FunctionParser/Expression.h>
 #include <memory>
 #include <cmath>
+#include <array>
 
 #include "Parser/ExpressionParser.h"
 #include "Lexer/Lexer.h"
@@ -35,11 +36,17 @@ namespace FunctionParser
 
         std::optional<double> Expression::eval(double x) const
         {
-            auto stack = std::make_unique<double[]>(
-                pImpl->machine->programDepth);
-
+            
+            constexpr int8_t size = 32;
+            std::array<double, size> local;
+            std::unique_ptr<double[]> heap;
+            double *stack = local.data();
+            if(programDepth() > size){
+                heap = std::make_unique<double[]>(programDepth());
+                stack = heap.get();
+            }
             auto resultado = Evaluador::evaluate(
-                *pImpl->machine, x, stack.get());
+                *pImpl->machine, x, heap.get());
 
             if (!std::isfinite(resultado))
             {

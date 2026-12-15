@@ -59,3 +59,17 @@ eval  | 50.3   | 49.6 | 57.0  |
 that's roughly a 43.4% improvement, for each eval call
 
 So, eval has also seen a significant performance improvement. The overhead introduced by building the IR is still noticeable, but its impact is now much smaller than it initially appeared.
+### eval(double) with a stack-local buffer (estimated, not measured)
+
+eval(double x) now uses a local std::array<double, 32>`as its workspace
+when programDepth() is at most 32, and falls back to the heap only for
+deeper programs. Depth here is the height of the operand stack, not the
+nesting of the source text, so practically every expression takes the local path.
+
+Estimate: removing the per-call allocation gave a 43.4% improvement when
+measured with eval(double x, double* stack). The new path removes the same
+allocation, so 43.4% is an upper bound; the real gain should be slightly
+lower because of the size check and the buffer setup. That figure comes from
+the expression and machine used in that earlier measurement, and programs
+deeper than 32 see no gain. Not re-measured for this change; to confirm, run
+fp_benchmark in Release before and after on the same machine.
