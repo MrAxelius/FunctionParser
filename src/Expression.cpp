@@ -37,7 +37,7 @@ namespace FunctionParser
         std::optional<double> Expression::eval(double x) const
         {
             
-            constexpr int8_t size = 32;
+            constexpr std::size_t size = 32;
             std::array<double, size> local;
             std::unique_ptr<double[]> heap;
             double *stack = local.data();
@@ -46,7 +46,7 @@ namespace FunctionParser
                 stack = heap.get();
             }
             auto resultado = Evaluador::evaluate(
-                *pImpl->machine, x, heap.get());
+                *pImpl->machine, x, stack);
 
             if (!std::isfinite(resultado))
             {
