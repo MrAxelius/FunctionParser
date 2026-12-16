@@ -201,7 +201,7 @@ namespace Parser
 
                 if (++nesting > depthLimit)
                 {
-                    throw ErrorLexico("Nested operation limit reached, capped at 512", elemento.posicion);
+                    throw ErrorDeFormato("Nested operation limit reached, capped at 512", elemento.posicion);
                 }
                 estadoEsperado = Estado::ESPERA_OPERANDO;
             }
@@ -231,7 +231,7 @@ namespace Parser
                         estadoEsperado = Estado::ESPERA_OPERADOR;
                         if (pilaComas.empty())
                         {
-                            throw ErrorParentesis("Too few arguments to call the function", pilaOperadores.top().posicion);
+                            throw ErrorDeFormato("Too few arguments to call the function", pilaOperadores.top().posicion);
                         }
                         auto contador = pilaComas.top();
                         pilaComas.pop();
@@ -253,7 +253,7 @@ namespace Parser
                 estadoEsperado = Estado::ESPERA_OPERANDO;
                 if (pilaOperadores.empty())
                 {
-                    throw ErrorParentesis("There is a misplaced comma", elemento.posicion);
+                    throw ErrorDeFormato("There is a misplaced comma", elemento.posicion);
                 }
                 if (pilaEsFuncion.empty() || !pilaEsFuncion.top())
                     throw ErrorDeFormato("Unexpected comma outside a function call", elemento.posicion);
@@ -302,11 +302,11 @@ namespace Parser
         }
         if (output.depth == 0)
         {
-            throw ErrorDeNodos("Missing operands", 0);
+            throw ErrorDeOperandos("Missing operands", 0);
         }
         if (output.depth > 1)
         {
-            throw ErrorDeNodos("Too many operands", tokens.back().posicion);
+            throw ErrorDeOperandos("Too many operands", tokens.back().posicion);
         }
         return Program{std::move(output.opcodes), output.maxDepth};
     }

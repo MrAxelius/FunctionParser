@@ -36,8 +36,8 @@ struct ErrorParentesis : FunctionParser::ExpressionError
         : ExpressionError(mensaje, posicion) {}
 };
 
-struct ErrorDeNodos : FunctionParser::ExpressionError
+struct ErrorDeOperandos : FunctionParser::ExpressionError
 {
-    ErrorDeNodos(const std::string &mensaje, size_t posicion)
+    ErrorDeOperandos(const std::string &mensaje, size_t posicion)
         : ExpressionError(mensaje, posicion) {}
 };
