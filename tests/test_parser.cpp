@@ -11,17 +11,17 @@ TEST_CASE("Prueba de los parentesis")
 
     REQUIRE(program.program.size() == 5);
 
-    CHECK(program.program[0].type == TokenType::NUMERO);
+    CHECK(program.program[0].type == OpcodeType::NUMBER);
     CHECK(program.program[0].value == std::numbers::pi);
 
-    CHECK(program.program[1].type == TokenType::NUMERO);
+    CHECK(program.program[1].type == OpcodeType::NUMBER);
     CHECK(program.program[1].value == std::numbers::e);
 
-    CHECK(program.program[2].type == TokenType::NUMERO);
+    CHECK(program.program[2].type == OpcodeType::NUMBER);
     CHECK(program.program[2].value == 1);
 
-    CHECK(program.program[3].type == TokenType::SUB);
-    CHECK(program.program[4].type == TokenType::ADD);
+    CHECK(program.program[3].type == OpcodeType::SUB);
+    CHECK(program.program[4].type == OpcodeType::ADD);
 }
 
 TEST_CASE("Precedencia sin parentesis")
@@ -34,8 +34,8 @@ TEST_CASE("Precedencia sin parentesis")
     CHECK(program.program[0].value == 3);
     CHECK(program.program[1].value == 4);
     CHECK(program.program[2].value == 2);
-    CHECK(program.program[3].type == TokenType::MULT);
-    CHECK(program.program[4].type == TokenType::ADD);
+    CHECK(program.program[3].type == OpcodeType::MULT);
+    CHECK(program.program[4].type == OpcodeType::ADD);
 }
 
 TEST_CASE("Test funciones 2 argumentos")
@@ -47,7 +47,7 @@ TEST_CASE("Test funciones 2 argumentos")
 
     CHECK(program.program[0].value == 2);
     CHECK(program.program[1].value == 3);
-    CHECK(program.program[2].type == TokenType::POW);
+    CHECK(program.program[2].type == OpcodeType::POW);
 }
 
 TEST_CASE("Test funcion 1 argumento")
@@ -58,7 +58,7 @@ TEST_CASE("Test funcion 1 argumento")
     REQUIRE(program.program.size() == 2);
 
     CHECK(program.program[0].value == std::numbers::pi);
-    CHECK(program.program[1].type == TokenType::SIN);
+    CHECK(program.program[1].type == OpcodeType::SIN);
 }
 
 TEST_CASE("Funciones anidadas")
@@ -70,8 +70,8 @@ TEST_CASE("Funciones anidadas")
 
     CHECK(program.program[0].value == std::numbers::e);
     CHECK(program.program[1].value == 4);
-    CHECK(program.program[2].type == TokenType::LOG);
-    CHECK(program.program[3].type == TokenType::SIN);
+    CHECK(program.program[2].type == OpcodeType::LOG);
+    CHECK(program.program[3].type == OpcodeType::SIN);
 }
 
 TEST_CASE("Comprobar la desapilacion dinamica")

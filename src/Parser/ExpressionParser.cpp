@@ -23,22 +23,31 @@ namespace
         switch (token.tipo)
         {
         case TokenType::NUMERO:
-            return {token.tipo, 0, token.getValorNumerico()};
+            return {OpcodeType::NUMBER, 0, token.getValorNumerico()};
         case TokenType::VARIABLE:
-            return {token.tipo, 0};
+            return {OpcodeType::VARIABLE, 0};
         case TokenType::SIN:
+            return {OpcodeType::SIN, 1};
         case TokenType::COS:
+            return {OpcodeType::COS, 1};
         case TokenType::TAN:
+            return {OpcodeType::TAN, 1};
         case TokenType::NEGACION:
-            return {token.tipo, 1};
-        case TokenType::ADD:
-        case TokenType::SUB:
-        case TokenType::MULT:
-        case TokenType::DIVIDE:
+            return {OpcodeType::NEG, 1};
         case TokenType::POW:
+            return {OpcodeType::POW, 2};
         case TokenType::NRT:
+            return {OpcodeType::NRT, 2};
         case TokenType::LOG:
-            return {token.tipo, 2};
+            return {OpcodeType::LOG, 2};
+        case TokenType::ADD:
+            return {OpcodeType::ADD, 2};
+        case TokenType::SUB:
+            return {OpcodeType::SUB, 2};
+        case TokenType::MULT:
+            return {OpcodeType::MULT, 2};
+        case TokenType::DIVIDE:
+            return {OpcodeType::DIV, 2};
         default:
             throw ErrorDeFormato("This token type is incorrect", token.posicion);
         }

@@ -22,79 +22,78 @@ namespace Evaluador
         {
             switch (op.type)
             {
-            case TokenType::NUMERO:
+            case OpcodeType::NUMBER:
                 stack[sp++] = op.value;
                 break;
-            case TokenType::VARIABLE:
+            case OpcodeType::VARIABLE:
                 stack[sp++] = x;
                 break;
-            case TokenType::SIN:
+            case OpcodeType::SIN:
             {
                 stack[sp - 1] = std::sin(stack[sp - 1]);
                 break;
             }
-            case TokenType::NEGACION:
+            case OpcodeType::NEG:
             {
                 stack[sp - 1] = -stack[sp - 1];
                 break;
             }
-            case TokenType::COS:
+            case OpcodeType::COS:
             {
                 stack[sp - 1] = std::cos(stack[sp - 1]);
                 break;
             }
-            case TokenType::TAN:
+            case OpcodeType::TAN:
             {
                 stack[sp - 1] = std::tan(stack[sp - 1]);
                 break;
             }
-            case TokenType::POW:
+            case OpcodeType::POW:
             {
                 --sp;
                 stack[sp - 1] = std::pow(stack[sp - 1], stack[sp]);
                 break;
             }
-            case TokenType::NRT:
+            case OpcodeType::NRT:
                 --sp;
                 stack[sp - 1] = (stack[sp - 1] < 0 || stack[sp] == 0)
                                     ? std::numeric_limits<double>::quiet_NaN()
                                     : std::pow(stack[sp - 1], 1.0 / stack[sp]);
                 break;
-            case TokenType::LOG:
+            case OpcodeType::LOG:
                 --sp;
                 stack[sp - 1] = (stack[sp] == 0 || !std::isfinite(stack[sp]))
                                     ? std::numeric_limits<double>::quiet_NaN()
                                     : std::log(stack[sp - 1]) / std::log(stack[sp]);
                 break;
-            case TokenType::ADD:
+            case OpcodeType::ADD:
             {
                 --sp;
                 stack[sp - 1] += stack[sp];
                 break;
             }
-            case TokenType::SUB:
+            case OpcodeType::SUB:
             {
                 --sp;
                 stack[sp - 1] -= stack[sp];
                 break;
             }
-            case TokenType::DIVIDE:
+            case OpcodeType::DIV:
             {
                 --sp;
                 stack[sp - 1] /= stack[sp];
                 break;
             }
-
-            case TokenType::MULT:
+            case OpcodeType::MULT:
             {
                 --sp;
                 stack[sp - 1] *= stack[sp];
                 break;
             }
-            case TokenType::ABRE_PARENTESIS:
-            case TokenType::CIERRA_PARENTESIS:
-            case TokenType::COMA:
+            default:
+            {
                 throw ErrorEnDesarrollo("This opcode cannot be a node");
+            }
             }
         }
         return stack[0];
