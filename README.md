@@ -13,7 +13,7 @@ viewer.
 - AST construction with operator precedence, basic operators (`+`, `-`, `*`, `/`)
   and functions.
 - Unary minus, numbers, constants (`pi`, `e`), parentheses and nested functions.
-- Recursive evaluation and sampling over a range.
+- Iterative evaluation and sampling over a range.
 - Public facade using pImpl, versioned through an `inline namespace`.
 - Public exception hierarchy: a single `catch` covers every input error, or you
   can catch the specific one and read its position.
