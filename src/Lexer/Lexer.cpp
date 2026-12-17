@@ -1,4 +1,3 @@
-// Namespace anónimo y oculto, solo como helper
 #include "Token.h"
 #include "Excepciones.h"
 
@@ -12,7 +11,7 @@
 #include <cstdint>
 #include <numbers>
 
-namespace
+namespace // Namespace anónimo y oculto, solo como helper
 {
     Token tokenNumero(const std::string &expresion, size_t &pos)
     {
@@ -128,21 +127,20 @@ namespace Lexer
 
         size_t i = 0;
         std::vector<Token> tokens;
-        // Set to 9000 because of the 1MB limit on a stack for windows and Mac machines
-        // Could be higher, but would only work for linux, as it has 8mb of stack
         const std::uint16_t tokenLimit = 9000;
         std::uint16_t tokenNumber = 0;
         tokens.reserve(expresionInput.size() / 3);
         while (i < expresionInput.size())
         {
-            if(tokenNumber == tokenLimit){
-                throw ErrorLexico("Limit of tokens reached (9000)", i);
-            }
             char c = expresionInput[i];
             if (std::isspace(static_cast<unsigned char>(c)))
             {
                 ++i;
                 continue;
+            }
+            if (tokenNumber == tokenLimit)
+            {
+                throw ErrorLexico("Limit of tokens reached (9000)", i);
             }
             if (std::isdigit(static_cast<unsigned char>(c)))
             {
@@ -171,7 +169,7 @@ namespace Lexer
                 throw ErrorLexico("Unexpected character on the expression", i);
             }
         }
-        if(tokens.empty())
+        if (tokens.empty())
             throw ErrorDeFormato("No valid tokens on the expression", 0);
         return tokens;
     }

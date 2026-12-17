@@ -197,9 +197,9 @@ the tag:
 
 ```cpp
 FUNCTIONPARSER_VERSION_MAJOR    // 1
-FUNCTIONPARSER_VERSION_MINOR    // 1
-FUNCTIONPARSER_VERSION_PATCH    // 1
-FUNCTIONPARSER_VERSION_STRING   // "1.1.1"
+FUNCTIONPARSER_VERSION_MINOR    // 2
+FUNCTIONPARSER_VERSION_PATCH    // 0
+FUNCTIONPARSER_VERSION_STRING   // "1.2.0"
 ```
 
 Consuming it from another CMake project:
@@ -209,7 +209,7 @@ include(FetchContent)
 FetchContent_Declare(
     FunctionParser
     GIT_REPOSITORY https://github.com/MrAxelius/FunctionParser.git
-    GIT_TAG v1.1.1
+    GIT_TAG v1.2.0
 )
 FetchContent_MakeAvailable(FunctionParser)
 target_link_libraries(your_target PRIVATE FunctionParser::FunctionParser)

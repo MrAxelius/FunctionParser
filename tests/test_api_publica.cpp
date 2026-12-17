@@ -533,3 +533,41 @@ TEST_CASE("Las macros de version son coherentes entre si")
 
     CHECK(std::string(FUNCTIONPARSER_VERSION_STRING) == esperada);
 }
+
+TEST_CASE("Los espacios en blanco no cuentan como token en el limite")
+{
+    // Exactamente 9000 tokens mas espacios, saltos de linea o tabuladores
+    // al principio o al final: sigue siendo una expresion de 9000 tokens.
+    const std::string base = conTokens(9000);
+    const std::string variantes[] = {
+        base + " ",
+        base + "\n",
+        base + "   \t\r\n",
+        "  " + base,
+        "\n" + base + " \n",
+    };
+
+    for (const auto &texto : variantes)
+    {
+        FunctionParser::Expression expresion(texto);
+        const auto valor = expresion.eval(1.0); // -1 + 4499
+        REQUIRE(valor.has_value());
+        CHECK(*valor == 4498.0);
+    }
+}
+
+TEST_CASE("El limite de tokens sigue aplicandose tras los espacios")
+{
+    // El token 9001 se rechaza aunque vaya precedido de espacios, y el error
+    // apunta a ese token, no al primer espacio.
+    const std::string base = conTokens(9000);
+    try
+    {
+        FunctionParser::Expression expresion(base + "   +");
+        FAIL("No ha habido ningun throw");
+    }
+    catch (const FunctionParser::ExpressionError &e)
+    {
+        CHECK(e.position == base.size() + 3);
+    }
+}
